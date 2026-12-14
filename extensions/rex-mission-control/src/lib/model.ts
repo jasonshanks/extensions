@@ -104,6 +104,8 @@ function tab(window: Window, blocks: Record<string, Terminal>): Tab {
     list<StatusRecord>(t.program_status?.records).map((r) => ({ ...r, block: t.id })),
   );
   const record = records
+  const record = terminals
+    .flatMap((t) => list<StatusRecord>(t.program_status?.records).map((r) => ({ ...r, block: t.id })))
     .filter((r) => RANK.includes(r.state))
     .sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state))[0];
 
@@ -127,6 +129,9 @@ function tab(window: Window, blocks: Record<string, Terminal>): Tab {
       block: record.block,
     },
     idle: record ? undefined : idleSince(records.find((r) => r.state === "idle")),
+      updated: Number.isNaN(Date.parse(record.updated_at ?? "")) ? undefined : record.updated_at,
+      block: record.block,
+    },
     exit: focused?.process?.last_exit?.exit_code,
     cwds: terminals.flatMap((t) => t.process?.foreground?.cwd ?? []),
     panes: ids.length,
